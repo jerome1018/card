@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>小宝健身挑战 🐶</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #fffaf0; font-family: 'Comic Sans MS', sans-serif; }
+        /* 给小狗出现加一点可爱的弹跳动画 */
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="p-6 flex items-center justify-center min-h-screen">
+    <div class="max-w-md w-full bg-white p-6 rounded-3xl shadow-xl relative text-center">
+        <h1 class="text-2xl font-bold text-pink-500 mb-4">宝贝的运动挑战 🐶</h1>
+        
+        <div class="h-40 flex items-center justify-center mb-6">
+            <img id="dog-emoji" src="" alt="线条小狗" class="max-h-full rounded-xl transition-all duration-300">
+        </div>
+        
+        <div class="mb-6 text-gray-600 bg-pink-50 p-4 rounded-2xl text-left">
+            <p class="font-bold mb-2 text-center">🏆 进度看板</p>
+            <p class="text-sm">本周已打卡：<span id="weekly-count" class="text-pink-500 font-bold text-lg">0</span> 次</p>
+            <p class="text-sm">本月已打卡：<span id="monthly-count" class="text-pink-500 font-bold text-lg">0</span> 次</p>
+            <p class="text-xs text-gray-400 mt-2">*每月打满 12 次即为全勤哦！</p>
+        </div>
+
+        <button onclick="handleCheckIn()" class="w-full bg-pink-400 hover:bg-pink-500 text-white font-bold py-3 rounded-2xl transition-colors shadow-md active:scale-95">
+            今日打卡 💖
+        </button>
+        
+        <button onclick="resetData()" class="w-full text-gray-400 text-xs mt-4 underline">
+            重新开始 (测试用)
+        </button>
+    </div>
+
+    <script>
+        // ================= 配置区 =================
+        // 请把下面的链接换成你想要的表情包图片地址
+        const IMG_DEFAULT = "哭哭.png"; // 初始状态：乖巧等打卡的小狗
+        const IMG_SUCCESS = "happppy.png"; // 日常打卡：开心鼓励的小狗
+        const IMG_PERFECT = "perfect.png"; // 全勤达成：狂舞撒花的小狗
+        
+        const MONTHLY_TARGET = 12; // 设定全勤目标次数
+        // ==========================================
+
+        // 初始化读取本地数据
+        let weeklyCount = parseInt(localStorage.getItem('dog_weekly')) || 0;
+        let monthlyCount = parseInt(localStorage.getItem('dog_monthly')) || 0;
+        
+        const imgElement = document.getElementById('dog-emoji');
+        
+        // 页面加载时刷新界面
+        function updateUI(isCheckInAction = false) {
+            document.getElementById('weekly-count').innerText = weeklyCount;
+            document.getElementById('monthly-count').innerText = monthlyCount;
+            
+            // 重新触发图片动画
+            imgElement.classList.remove('pop-in');
+            void imgElement.offsetWidth; // 触发浏览器重绘
+            imgElement.classList.add('pop-in');
+
+            // 状态判断
+            if (monthlyCount >= MONTHLY_TARGET) {
+                imgElement.src = IMG_PERFECT;
+            } else if (isCheckInAction) {
+                imgElement.src = IMG_SUCCESS;
+            } else {
+                imgElement.src = IMG_DEFAULT;
+            }
+        }
+
+        // 点击打卡按钮触发
+        function handleCheckIn() {
+            weeklyCount++;
+            monthlyCount++;
+            
+            // 存入手机浏览器
+            localStorage.setItem('dog_weekly', weeklyCount);
+            localStorage.setItem('dog_monthly', monthlyCount);
+            
+            updateUI(true);
+
+            // 弹窗提示
+            setTimeout(() => {
+                if (monthlyCount === MONTHLY_TARGET) {
+                    alert("🎉 太棒啦！本月全勤达成！快去找宝宝领盲盒小礼品！🎁🐶");
+                } else {
+                    alert(`打卡成功！这是本月第 ${monthlyCount} 次，继续加油哦！💪`);
+                }
+            }, 100); // 稍微延迟一下等图片先出来
+        }
+
+        // 清除数据（供你测试用）
+        function resetData() {
+            if(confirm("确定要清空数据重新开始吗？")) {
+                weeklyCount = 0;
+                monthlyCount = 0;
+                localStorage.clear();
+                updateUI();
+            }
+        }
+
+        // 启动！
+        updateUI();
+    </script>
+</body>
+</html>
